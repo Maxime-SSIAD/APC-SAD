@@ -2,5 +2,4 @@
 # Genere automatiquement par .github/make-versions.py : ne pas editer a la main.
 # Format : fichier|titre|description|tags|date|taille
 
-Droits du patient Décembre 2026.html|APC|Page HTML du projet APC.||2026-12-04|36 Ko
-Droits-Des-Patients.html|DomiDroits|Page HTML du projet APC.||2026-12-04|21 Ko
+Droits du patient Décembre 2026.html|APC Décembre 2026|Page HTML du projet APC.||2026-12-04|36 Ko
