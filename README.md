@@ -16,7 +16,7 @@ normalement dans un navigateur, il faut juste le décoder pour en lire le source
 ## Déploiement sur Vercel
 
 1. [vercel.com](https://vercel.com) → **Add New… → Project** → importer `Maxime-SSIAD/APC-SAD`.
-2. Framework Preset : **Other**. Build Command : *vide*. Output Directory : *vide* (racine du dépôt).
+2. Framework Preset : **Other**. Build Command : *vide*. Output Directory : `.` (la racine). `vercel.json` le fixe déjà — c'est le premier réglage à vérifier si le site renvoie 404.
 3. **Deploy**. Chaque push sur `main` redéploie automatiquement.
 
 `vercel.json` sert `versions.txt` sans cache et ajoute deux en-têtes de sécurité.
