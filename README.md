@@ -1,4 +1,4 @@
-# APC — Soins à domicile
+# APC  Soins à domicile
 
 Site statique (HTML pur, aucun serveur) qui rassemble les pages du projet APC.
 
