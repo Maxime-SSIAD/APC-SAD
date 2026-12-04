@@ -1,10 +1,6 @@
 # APC-SAD
 ## Charte des droits du patient
 
----
-merci Gaëtan
-
-
 <!-- VERSION-HISTORY-START -->
 ## 📦 Version History
 
