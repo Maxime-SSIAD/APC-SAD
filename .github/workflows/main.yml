@@ -34,7 +34,7 @@ jobs:
           python3 <<'PY'
           import json
           import subprocess
-          from datetime import datetime, timezone
+          from datetime import datetime
           from pathlib import Path
 
           ignored = {
@@ -56,28 +56,28 @@ jobs:
               if path.name in {"README.md", "versions.json"}:
                   continue
 
-              try:
-                  result = subprocess.run(
-                      ["git", "log", "-1", "--format=%cI", "--", str(path)],
-                      capture_output=True,
-                      text=True
-                  )
+              result = subprocess.run(
+                  ["git", "log", "-1", "--format=%cI", "--", str(path)],
+                  capture_output=True,
+                  text=True
+              )
 
-                  date = result.stdout.strip()
+              date = result.stdout.strip()
 
-                  if not date:
-                      continue
+              if not date:
+                  continue
 
-                  files.append({
-                      "name": path.name,
-                      "path": str(path),
-                      "date": date,
-                      "timestamp": datetime.fromisoformat(date).timestamp()
-                  })
-              except Exception:
-                  pass
+              files.append({
+                  "name": path.name,
+                  "path": str(path),
+                  "date": date,
+                  "timestamp": datetime.fromisoformat(date).timestamp()
+              })
 
-          files.sort(key=lambda x: x["timestamp"], reverse=True)
+          files.sort(
+              key=lambda x: x["timestamp"],
+              reverse=True
+          )
 
           for item in files:
               item.pop("timestamp")
@@ -92,9 +92,13 @@ jobs:
           ).strip()
 
           repo = repo.removesuffix(".git")
-          owner_repo = repo.split(":")[-1].split("/")[-2:]
 
-          owner, name = owner_repo
+          if repo.startswith("https://"):
+              repo = repo.split("github.com/")[-1]
+          elif repo.startswith("git@"):
+              repo = repo.split(":")[-1]
+
+          owner, name = repo.split("/")[-2:]
 
           url = f"https://{owner}.github.io/{name}/"
 
@@ -126,6 +130,7 @@ jobs:
           PY
 
       - name: Create GitHub Pages site
+        shell: bash
         run: |
           cat > public/index.html <<'EOF'
           <!DOCTYPE html>
@@ -133,9 +138,14 @@ jobs:
           <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="theme-color" content="#0d1117">
             <title>Version Explorer</title>
+
             <style>
-              * { box-sizing: border-box; }
+              * {
+                box-sizing: border-box;
+              }
+
               body {
                 margin: 0;
                 padding: 40px 20px;
@@ -143,14 +153,26 @@ jobs:
                 color: #e6edf3;
                 font-family: system-ui, sans-serif;
               }
-              main { max-width: 850px; margin: auto; }
-              h1 { font-size: 2rem; }
-              .subtitle { color: #8b949e; }
+
+              main {
+                max-width: 850px;
+                margin: auto;
+              }
+
+              h1 {
+                font-size: 2rem;
+              }
+
+              .subtitle {
+                color: #8b949e;
+              }
+
               .timeline {
                 border-left: 2px solid #30363d;
                 margin: 35px 0;
                 padding-left: 25px;
               }
+
               .entry {
                 position: relative;
                 background: #161b22;
@@ -158,7 +180,13 @@ jobs:
                 border-radius: 12px;
                 padding: 18px;
                 margin-bottom: 18px;
+                transition: border-color .2s;
               }
+
+              .entry:hover {
+                border-color: #58a6ff;
+              }
+
               .entry::before {
                 content: "";
                 position: absolute;
@@ -169,11 +197,33 @@ jobs:
                 border-radius: 50%;
                 background: #58a6ff;
               }
-              .date { color: #8b949e; font-size: .85rem; }
-              a { color: #58a6ff; text-decoration: none; }
-              a:hover { text-decoration: underline; }
-              .filename { font-weight: 650; font-size: 1.05rem; }
-              .path { color: #8b949e; font-size: .85rem; }
+
+              .date {
+                color: #8b949e;
+                font-size: .85rem;
+              }
+
+              a {
+                color: #58a6ff;
+                text-decoration: none;
+              }
+
+              a:hover {
+                text-decoration: underline;
+              }
+
+              .filename {
+                font-weight: 650;
+                font-size: 1.05rem;
+                overflow-wrap: anywhere;
+              }
+
+              .path {
+                color: #8b949e;
+                font-size: .85rem;
+                overflow-wrap: anywhere;
+              }
+
               input {
                 width: 100%;
                 padding: 13px;
@@ -182,53 +232,129 @@ jobs:
                 background: #161b22;
                 color: white;
                 margin-top: 20px;
+                outline: none;
               }
-              .count { color: #8b949e; margin-top: 20px; }
+
+              input:focus {
+                border-color: #58a6ff;
+              }
+
+              .count {
+                color: #8b949e;
+                margin-top: 20px;
+              }
+
+              footer {
+                color: #8b949e;
+                font-size: .85rem;
+                margin-top: 50px;
+                text-align: center;
+              }
             </style>
           </head>
+
           <body>
             <main>
               <h1>📦 Version Explorer</h1>
-              <p class="subtitle">Browse every published file, sorted by date.</p>
-              <input id="search" placeholder="Search files...">
+
+              <p class="subtitle">
+                Browse every published file, sorted by date.
+              </p>
+
+              <input
+                id="search"
+                type="search"
+                placeholder="Search files..."
+                aria-label="Search files"
+              >
+
               <p class="count" id="count"></p>
-              <div class="timeline" id="timeline">Loading...</div>
+
+              <div class="timeline" id="timeline">
+                Loading...
+              </div>
+
+              <footer>
+                Automatically generated with GitHub Actions
+              </footer>
             </main>
 
             <script>
               let files = [];
 
               async function load() {
-                const response = await fetch('./versions.json');
-                files = await response.json();
-                render();
+                try {
+                  const response = await fetch('./versions.json');
+
+                  if (!response.ok) {
+                    throw new Error('Failed to load versions');
+                  }
+
+                  files = await response.json();
+                  render();
+                } catch (error) {
+                  document.getElementById('timeline').textContent =
+                    'Unable to load version history.';
+                }
               }
 
               function render() {
-                const query = document.getElementById('search').value.toLowerCase();
-                const filtered = files.filter(f =>
-                  f.name.toLowerCase().includes(query) ||
-                  f.path.toLowerCase().includes(query)
+                const query = document
+                  .getElementById('search')
+                  .value
+                  .toLowerCase();
+
+                const filtered = files.filter(file =>
+                  file.name.toLowerCase().includes(query) ||
+                  file.path.toLowerCase().includes(query)
                 );
 
                 document.getElementById('count').textContent =
                   `${filtered.length} file(s)`;
 
-                document.getElementById('timeline').innerHTML =
-                  filtered.map(f => `
-                    <article class="entry">
-                      <div class="date">
-                        ${new Date(f.date).toLocaleString()}
-                      </div>
-                      <p class="filename">
-                        <a href="../${f.path}">${f.name}</a>
-                      </p>
-                      <div class="path">${f.path}</div>
-                    </article>
-                  `).join('') || 'No files found.';
+                const timeline =
+                  document.getElementById('timeline');
+
+                timeline.replaceChildren();
+
+                if (!filtered.length) {
+                  timeline.textContent = 'No files found.';
+                  return;
+                }
+
+                for (const file of filtered) {
+                  const entry = document.createElement('article');
+                  entry.className = 'entry';
+
+                  const date = document.createElement('div');
+                  date.className = 'date';
+                  date.textContent = new Date(file.date).toLocaleString();
+
+                  const title = document.createElement('p');
+                  title.className = 'filename';
+
+                  const link = document.createElement('a');
+                  link.href = '../' + file.path
+                    .split('/')
+                    .map(encodeURIComponent)
+                    .join('/');
+
+                  link.textContent = file.name;
+
+                  const path = document.createElement('div');
+                  path.className = 'path';
+                  path.textContent = file.path;
+
+                  title.appendChild(link);
+                  entry.append(date, title, path);
+                  timeline.appendChild(entry);
+                }
               }
 
-              document.getElementById('search').addEventListener('input', render);
+              document
+                .getElementById('search')
+                .addEventListener('input', render);
+
               load();
             </script>
           </body>
@@ -236,17 +362,32 @@ jobs:
           EOF
 
       - name: Update README
+        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add README.md
-          git diff --cached --quiet || git commit -m "docs: update version history"
-          git push
+
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: update version history"
+            git push
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
