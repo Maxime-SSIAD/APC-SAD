@@ -16,7 +16,9 @@ Pour chaque page :
 PRESENTATION permet de soigner l'affichage d'une page dont les balises
 sont absentes ou trop courtes : les pages inconnues restent listées
 automatiquement, avec leur <title> ou leur nom de fichier.
-Aucune dépendance : utilisable en local comme dans GitHub Actions.
+
+Aucune dépendance : le script tourne dans GitHub Actions, qui commite
+versions.txt ; Vercel redéploie ensuite le site statique tout seul.
 """
 from __future__ import annotations
 
@@ -24,27 +26,30 @@ import base64
 import re
 import subprocess
 import sys
+import unicodedata
 from datetime import datetime
 from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "versions.txt"
-EXCLUDED = {"index.html"}
+
+
+def norm(name: str) -> str:
+    """Clé de comparaison d'un nom de fichier (accents et casse neutralisés)."""
+    return unicodedata.normalize("NFC", name).casefold()
+
+
+EXCLUDED = {norm("index.html")}
 
 # Présentation personnalisée (facultative) : titre, description, tags.
+# La clé est le nom exact du fichier (NFC, insensible à la casse).
 PRESENTATION = {
-    "APC-SIAD.html": (
-        "Le mini-jeu APC",
+    norm("Droits du patient Décembre 2026.html"): (
+        "Édition 1 — Les droits du patient",
         "10 situations réelles du domicile, une correction expliquée à chaque étape, "
         "un score par pôle et l'envoi du résultat par mail.",
-        ["Jeu", "10 situations", "9 pôles", "Récap'"],
-    ),
-    "mail-recap.html": (
-        "Le mail récap'",
-        "Le bilan du prototype présenté à la hiérarchie : infographies du parcours et du "
-        "cycle mensuel, intérêts, traçabilité, organisation Outlook.",
-        ["Mail", "3 infographies", "Outlook"],
+        ["Jeu", "10 situations", "9 pôles", "Édition 1"],
     ),
 }
 
@@ -116,11 +121,11 @@ def main() -> int:
     lines = [HEADER]
 
     for path in sorted(ROOT.glob("*.html")):
-        if path.name in EXCLUDED or not path.is_file():
+        if norm(path.name) in EXCLUDED or not path.is_file():
             continue
 
         html = with_payload(path.read_text(encoding="utf-8", errors="replace"))
-        override = PRESENTATION.get(path.name)
+        override = PRESENTATION.get(norm(path.name))
 
         if override:
             title, description, tags = override

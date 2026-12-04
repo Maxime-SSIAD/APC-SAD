@@ -62,14 +62,13 @@
 
 <script>
 // Liste lue depuis versions.txt, régénéré par GitHub Actions à chaque changement
-// de page HTML. La liste ci-dessous ne sert que si versions.txt est injoignable
-// (ouverture directe du fichier en file://, qui interdit fetch).
+// de page HTML, puis déployé sur Vercel. La liste ci-dessous ne sert que si
+// versions.txt est injoignable (ouverture directe du fichier en file://).
 const FALLBACK = [
-  ['APC-SIAD.html', 'Le mini-jeu APC', "10 situations réelles du domicile, une correction expliquée à chaque étape, un score par pôle et l'envoi du résultat par mail.", 'Jeu;10 situations;9 pôles', '', ''],
-  ['mail-recap.html', 'Le mail récap\'', "Le bilan du prototype présenté à la hiérarchie : infographies, intérêts, traçabilité et organisation Outlook.", 'Mail;3 infographies', '', '']
+  ['Droits du patient Décembre 2026.html', 'Édition 1 — Les droits du patient', "10 situations réelles du domicile, une correction expliquée à chaque étape, un score par pôle et l'envoi du résultat par mail.", 'Jeu;10 situations;9 pôles;Édition 1', '', '']
 ];
 
-const ICONS = { 'APC-SIAD.html': '🎯', 'mail-recap.html': '📧' };
+const ICONS = { 'Droits du patient Décembre 2026.html': '🎯' };
 const COLORS = ['#58cc02', '#1cb0f6', '#ce82ff', '#ff9600', '#ffc800', '#ff4b4b'];
 
 const $ = (id) => document.getElementById(id);
@@ -100,7 +99,8 @@ function frDate(iso) {
 function card(f, i) {
   const a = document.createElement('a');
   a.className = 'file';
-  a.href = f.file;
+  // encodeURI : espaces et accents des noms de fichiers deviennent des URLs valides.
+  a.setAttribute('href', encodeURI(f.file));
   a.style.setProperty('--c', COLORS[i % COLORS.length]);
   a.style.animationDelay = (i * 60) + 'ms';
 
@@ -156,7 +156,7 @@ function render(rows, live) {
   } else {
     const msg = document.createElement('div');
     msg.className = 'msg warn';
-    msg.textContent = 'versions.txt n\'a pas pu être lu : la liste ci-dessous est celle enregistrée dans la page. Ouvre index.html depuis GitHub Pages pour la version à jour.';
+    msg.textContent = 'versions.txt n\'a pas pu être lu : la liste ci-dessous est celle enregistrée dans la page. Ouvre le site déployé pour la version à jour.';
     $('files').before(msg);
     $('note').textContent = '';
   }
