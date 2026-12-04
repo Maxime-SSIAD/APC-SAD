@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>APC — Mes fichiers</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Nunito', system-ui, sans-serif; font-weight: 700; background: #eef5f9; color: #3c3c3c; margin: 0; display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 460px; background: #fff; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; box-shadow: 0 0 20px rgba(0,0,0,.08); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 18px; padding-top: calc(14px + env(safe-area-inset-top)); border-bottom: 2px solid #e5e5e5; position: sticky; top: 0; background: #fff; z-index: 5; font-size: 14px; white-space: nowrap; }
+  .top b { font-weight: 900; }
+  #list { padding: 22px 15px calc(34px + env(safe-area-inset-bottom)); }
+
+  .apc { margin-bottom: 18px; text-align: center; }
+  .apc b { display: flex; justify-content: center; gap: 8px; }
+  .apc i { width: 52px; height: 52px; line-height: 50px; border-radius: 14px; font-style: normal; font-size: 28px; font-weight: 900; color: #fff; background: #58cc02; border-bottom: 5px solid #46a302; animation: pop .5s both; }
+  .apc i:nth-child(2) { background: #1cb0f6; border-color: #1486bd; animation-delay: .12s; }
+  .apc i:nth-child(3) { background: #ff9600; border-color: #cc7800; animation-delay: .24s; }
+  .apc span { display: block; margin-top: 8px; font-size: 13px; color: #475569; }
+  .apc em { font-style: normal; font-weight: 900; color: #0369a1; }
+
+  h3 { margin: 0 0 2px; font-size: 17px; font-weight: 900; text-align: center; }
+  .count { margin: 0 0 16px; font-size: 12.5px; font-weight: 600; color: #64748b; text-align: center; }
+
+  .file { display: block; text-decoration: none; color: inherit; background: #fff; border: 2px solid #e5e5e5; border-left: 10px solid var(--c, #1cb0f6); border-bottom-width: 4px; border-radius: 14px; padding: 12px; margin-bottom: 12px; animation: slide .4s both; transition: transform .15s; }
+  @media (hover: hover) { .file:hover { transform: translateY(-2px); } }
+  .file:active { translate: 0 2px; }
+  .file:focus-visible { outline: none; border-color: #1cb0f6; }
+  .row1 { display: flex; align-items: center; gap: 10px; }
+  .ico { font-size: 26px; flex: none; line-height: 1; }
+  .t { font-size: 15px; font-weight: 900; line-height: 1.3; }
+  .file p { margin: 7px 0 0; font-size: 12.5px; font-weight: 500; line-height: 1.45; color: #475569; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .tag { background: #e0f2fe; color: #0369a1; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px; text-transform: uppercase; }
+  .row2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; border-top: 2px solid #f1f5f9; padding-top: 10px; }
+  .name { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 11px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .go { flex: none; background: #58cc02; color: #fff; border-bottom: 4px solid #46a302; border-radius: 12px; padding: 9px 14px; font-size: 12px; font-weight: 900; text-transform: uppercase; }
+
+  .msg { background: #e0f2fe; color: #0369a1; border-radius: 12px; padding: 12px; font-size: 12.5px; font-weight: 600; line-height: 1.5; margin-bottom: 14px; }
+  .msg.warn { background: #fef3c7; color: #92400e; }
+  .note { margin: 22px 0 0; font-size: 11.5px; font-weight: 600; color: #94a3b8; text-align: center; line-height: 1.6; }
+
+  @keyframes pop { from { opacity: 0; scale: .3; } }
+  @keyframes slide { from { opacity: 0; translate: 0 20px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><span>🏠 Soins à Domicile</span><span>📁 <b id="n">–</b> page(s)</span></div>
+
+  <div id="list">
+    <div class="apc"><b aria-label="APC"><i>A</i><i>P</i><i>C</i></b><span><em>A</em>pport <em>p</em>rofessionnel <em>c</em>omplémentaire</span></div>
+    <h3>Les fichiers du projet</h3>
+    <p class="count" id="maj">Chargement…</p>
+    <div id="files"></div>
+    <p class="note" id="note"></p>
+  </div>
+</div>
+
+<script>
+// Liste lue depuis versions.txt, régénéré par GitHub Actions à chaque changement
+// de page HTML. La liste ci-dessous ne sert que si versions.txt est injoignable
+// (ouverture directe du fichier en file://, qui interdit fetch).
+const FALLBACK = [
+  ['APC-SIAD.html', 'Le mini-jeu APC', "10 situations réelles du domicile, une correction expliquée à chaque étape, un score par pôle et l'envoi du résultat par mail.", 'Jeu;10 situations;9 pôles', '', ''],
+  ['mail-recap.html', 'Le mail récap\'', "Le bilan du prototype présenté à la hiérarchie : infographies, intérêts, traçabilité et organisation Outlook.", 'Mail;3 infographies', '', '']
+];
+
+const ICONS = { 'APC-SIAD.html': '🎯', 'mail-recap.html': '📧' };
+const COLORS = ['#58cc02', '#1cb0f6', '#ce82ff', '#ff9600', '#ffc800', '#ff4b4b'];
+
+const $ = (id) => document.getElementById(id);
+
+function parse(text) {
+  return text.split(/\r?\n/)
+    .filter((line) => line.trim() && !line.trim().startsWith('#'))
+    .map((line) => {
+      const [file, title, desc, tags, date, size] = line.split('|');
+      return {
+        file: (file || '').trim(),
+        title: (title || '').trim(),
+        desc: (desc || '').trim(),
+        tags: (tags || '').split(';').map((t) => t.trim()).filter(Boolean),
+        date: (date || '').trim(),
+        size: (size || '').trim()
+      };
+    })
+    .filter((f) => f.file);
+}
+
+function frDate(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+  const d = new Date(iso + 'T00:00:00');
+  return isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function card(f, i) {
+  const a = document.createElement('a');
+  a.className = 'file';
+  a.href = f.file;
+  a.style.setProperty('--c', COLORS[i % COLORS.length]);
+  a.style.animationDelay = (i * 60) + 'ms';
+
+  const row1 = document.createElement('div');
+  row1.className = 'row1';
+  const ico = document.createElement('span');
+  ico.className = 'ico';
+  ico.setAttribute('aria-hidden', 'true');
+  ico.textContent = ICONS[f.file] || '📄';
+  const t = document.createElement('span');
+  t.className = 't';
+  t.textContent = f.title || f.file;
+  row1.append(ico, t);
+
+  const p = document.createElement('p');
+  p.textContent = f.desc;
+
+  const tags = document.createElement('div');
+  tags.className = 'tags';
+  (f.tags.length ? f.tags : ['HTML']).slice(0, 4).forEach((label) => {
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = label;
+    tags.append(tag);
+  });
+
+  const row2 = document.createElement('div');
+  row2.className = 'row2';
+  const name = document.createElement('span');
+  name.className = 'name';
+  name.textContent = f.file + (f.size ? ' · ' + f.size : '');
+  const go = document.createElement('span');
+  go.className = 'go';
+  go.textContent = 'Ouvrir';
+  row2.append(name, go);
+
+  a.append(row1, p, tags, row2);
+  return a;
+}
+
+function render(rows, live) {
+  const box = $('files');
+  box.textContent = '';
+  rows.forEach((f, i) => box.append(card(f, i)));
+
+  $('n').textContent = rows.length;
+  const dates = rows.map((f) => f.date).filter(Boolean).sort();
+  const latest = dates.length ? frDate(dates[dates.length - 1]) : '';
+  $('maj').textContent = rows.length + (rows.length > 1 ? ' pages' : ' page') + (latest ? ' · maj ' + latest : '');
+
+  if (live) {
+    $('note').textContent = 'Liste générée automatiquement depuis versions.txt.';
+  } else {
+    const msg = document.createElement('div');
+    msg.className = 'msg warn';
+    msg.textContent = 'versions.txt n\'a pas pu être lu : la liste ci-dessous est celle enregistrée dans la page. Ouvre index.html depuis GitHub Pages pour la version à jour.';
+    $('files').before(msg);
+    $('note').textContent = '';
+  }
+}
+
+(async function load() {
+  try {
+    const res = await fetch('versions.txt?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = parse(await res.text());
+    if (!rows.length) throw new Error('versions.txt vide');
+    render(rows, true);
+  } catch (e) {
+    render(parse(FALLBACK.map((r) => r.join('|')).join('\n')), false);
+  }
+})();
+</script>
+</body>
+</html>
