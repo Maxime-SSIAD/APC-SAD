@@ -1,0 +1,40 @@
+name: Mise à jour de versions.txt
+
+# Régénère versions.txt à chaque page HTML ajoutée, modifiée ou supprimée,
+# pour que index.html affiche toujours la liste à jour (sans serveur).
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "*.html"
+      - ".github/make-versions.py"
+      - ".github/workflows/versions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # nécessaire pour la date du dernier commit de chaque fichier
+
+      - name: Générer versions.txt
+        run: python3 .github/make-versions.py
+
+      - name: Committer si le fichier a changé
+        run: |
+          if [ -z "$(git status --porcelain -- versions.txt)" ]; then
+            echo "versions.txt déjà à jour : rien à committer."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add versions.txt
+          git commit -m "chore: versions.txt à jour [skip ci]"
+          git push
