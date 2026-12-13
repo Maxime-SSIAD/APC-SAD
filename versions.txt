@@ -3,3 +3,4 @@
 # Format : fichier|titre|description|tags|date|taille
 
 Droits du patient Décembre 2026.html|Édition 1 — Les droits du patient|10 situations réelles du domicile, une correction expliquée à chaque étape, un score par pôle et l'envoi du résultat par mail.|Jeu;10 situations;9 pôles;Édition 1|2026-12-04|36 Ko
+questionnaire-evaluation-360-annuelle-du-patient-idec.html|Évaluation 360° annuelle du patient — IDEC|Page HTML du projet APC.|Questionnaire|2026-12-13|104 Ko
