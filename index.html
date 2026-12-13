@@ -31,6 +31,7 @@ h1{margin:0;font-size:clamp(44px,11vw,92px);line-height:.95;letter-spacing:-.03e
 .fleche{font-size:24px;color:#aeb2cc}
 .back{display:inline-block;margin:22px 0 14px;padding:10px 18px;border-radius:14px;border:1px solid #6a6f91;color:#fff;text-decoration:none;font-weight:700}
 h2{margin:0 0 16px;font-size:28px}
+h3{grid-column:1/-1;margin:14px 0 0;font-size:16px;color:#9a86ff}
 .vide{padding:22px;border:1px dashed #555b82;border-radius:18px;color:#c5c7d8;text-align:center}
 footer{margin-top:30px;text-align:center;font-size:12px;color:#8e92ad}
 [hidden]{display:none!important}
@@ -82,10 +83,17 @@ function rubriqueDe(f) {
   return f.tags.includes("Jeu") ? "quiz" : "autres";   /* le mini-jeu déjà en ligne */
 }
 
+/* Les anciens quiz portent tous le titre général : on reprend alors le nom du fichier. */
+function titreDe(file, title) {
+  if (title && !(file.startsWith("quiz-") && title.startsWith("APC"))) return title;
+  const nom = file.replace(/^quiz-/, "").replace(/\.html$/, "").replace(/-/g, " ").replace(/\b([dl]) /g, "$1’");
+  return nom.charAt(0).toUpperCase() + nom.slice(1);
+}
+
 function lire(texte) {
   return texte.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("#")).map((l) => {
     const [file, title, desc, tags] = l.split("|");
-    return { file, title: title || file, desc: desc === "Page HTML du projet APC." ? "" : desc || "", tags: (tags || "").split(";") };
+    return { file, title: titreDe(file, title), domaine: ((tags || "").split(";").find((t) => t.startsWith("Domaine: ")) || "").slice(9), desc: desc === "Page HTML du projet APC." ? "" : desc || "", tags: (tags || "").split(";") };
   });
 }
 
@@ -123,7 +131,13 @@ function afficher() {
   if (!r) return;
   document.getElementById("titre").textContent = r.ico + " " + r.nom;
   const liste = tous.filter((f) => rubriqueDe(f) === r.id).sort((a, b) => a.title.localeCompare(b.title, "fr"));
-  const cartes = liste.map((f) => tuile(encodeURIComponent(f.file), r.ico, f.title, f.desc));
+  /* Classement par domaine ; les fichiers sans domaine passent en dernier. */
+  const domaines = Array.from(new Set(liste.map((f) => f.domaine)))
+    .sort((a, b) => !a - !b || a.localeCompare(b, "fr"));
+  const cartes = domaines.flatMap((d) => [
+    ...(domaines.some(Boolean) ? [el("h3", "", d || "Sans domaine")] : []),
+    ...liste.filter((f) => f.domaine === d).map((f) => tuile(encodeURIComponent(f.file), r.ico, f.title, f.desc))
+  ]);
   const message = erreur ? "La liste n'a pas pu être chargée. Vérifiez la connexion puis rechargez la page."
     : fichiers === null ? "Chargement…" : "Rien ici pour le moment.";
   document.getElementById("liste").replaceChildren(...(cartes.length ? cartes : [el("p", "vide", message)]));
