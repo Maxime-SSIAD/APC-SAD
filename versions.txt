@@ -10,3 +10,4 @@ echelle-questionnaire-dn4-douleur-neuropathique.html|Questionnaire DN4 (douleur 
 procedure-aes-premiers-soins-et-demarches.html|AES : premiers soins et démarches|Page HTML du projet APC.|Procédure|2026-12-13|82 Ko
 questionnaire-evaluation-360-annuelle-du-patient-idec.html|Évaluation 360° annuelle du patient — IDEC|Page HTML du projet APC.|Questionnaire|2026-12-13|104 Ko
 questionnaire-sondage-satisfaction-a-domicile.html|Sondage · satisfaction à domicile|Page HTML du projet APC.|Questionnaire|2026-12-13|100 Ko
+quiz-la-personne-agee-a-domicile.html|APC · Apports Professionnels Complémentaires|Page HTML du projet APC.|Quiz|2026-12-13|142 Ko
