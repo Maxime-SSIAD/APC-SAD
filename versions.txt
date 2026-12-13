@@ -8,6 +8,8 @@ echelle-des-visages-douleur.html|Échelle des visages (douleur) · outil de poch
 echelle-eva-douleur.html|Échelle EVA (douleur) · outil de poche|Page HTML du projet APC.|Échelle|2026-12-13|96 Ko
 echelle-questionnaire-dn4-douleur-neuropathique.html|Questionnaire DN4 (douleur neuropathique) · outil de poche|Page HTML du projet APC.|Échelle|2026-12-13|98 Ko
 procedure-aes-premiers-soins-et-demarches.html|AES : premiers soins et démarches|Page HTML du projet APC.|Procédure|2026-12-13|82 Ko
+procedure-chute-de-la-personne.html|Chute de la personne|Page HTML du projet APC.|Procédure;Domaine: Process patient|2026-12-13|79 Ko
+procedure-malaise-ou-perte-de-connaissance.html|Malaise ou perte de connaissance|Page HTML du projet APC.|Procédure;Domaine: Process patient|2026-12-13|79 Ko
 questionnaire-evaluation-360-annuelle-du-patient-idec.html|Évaluation 360° annuelle du patient — IDEC|Page HTML du projet APC.|Questionnaire|2026-12-13|104 Ko
 questionnaire-sondage-satisfaction-a-domicile.html|Sondage · satisfaction à domicile|Page HTML du projet APC.|Questionnaire|2026-12-13|100 Ko
 quiz-admission-d-un-patient-a-domicile.html|Admission d'un patient à domicile|Page HTML du projet APC.|Quiz;Domaine: Process interne|2026-12-13|132 Ko
